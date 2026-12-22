@@ -1,0 +1,331 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("ADMIN")
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Profile {
+  id                 String   @id @default(cuid())
+  fullName           String
+  nickname           String
+  titleEn            String
+  titleId            String
+  taglineEn          String   @db.Text
+  taglineId          String   @db.Text
+  shortIntroEn       String   @db.Text
+  shortIntroId       String   @db.Text
+  bioEn              String   @db.LongText
+  bioId              String   @db.LongText
+  philosophyEn       String   @db.Text
+  philosophyId       String   @db.Text
+  focusEn            String   @db.Text
+  focusId            String   @db.Text
+  goalsEn            String   @db.Text
+  goalsId            String   @db.Text
+  strengthsEn        String   @db.Text
+  strengthsId        String   @db.Text
+  interestsEn        String   @db.Text
+  interestsId        String   @db.Text
+  location           String
+  educationSummaryEn String
+  educationSummaryId String
+  availabilityStatus String   @default("AVAILABLE")
+  availabilityTextEn String
+  availabilityTextId String
+  avatarUrl          String?  @db.Text
+  cvUrl              String?  @db.Text
+  githubUsername     String   @default("")
+  email              String
+  phone              String?
+  whatsapp           String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model ProjectCategory {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  nameEn    String
+  nameId    String
+  sortOrder Int       @default(0)
+  projects  Project[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Project {
+  id           String          @id @default(cuid())
+  slug         String          @unique
+  title        String
+  subtitleEn   String          @db.Text
+  subtitleId   String          @db.Text
+  shortDescEn  String          @db.Text
+  shortDescId  String          @db.Text
+  overviewEn   String          @db.LongText
+  overviewId   String          @db.LongText
+  backgroundEn String          @db.LongText
+  backgroundId String          @db.LongText
+  problemEn    String          @db.LongText
+  problemId    String          @db.LongText
+  objectivesEn String          @db.LongText
+  objectivesId String          @db.LongText
+  roleEn       String          @db.Text
+  roleId       String          @db.Text
+  processEn    String          @db.LongText
+  processId    String          @db.LongText
+  challengesEn String          @db.LongText
+  challengesId String          @db.LongText
+  solutionsEn  String          @db.LongText
+  solutionsId  String          @db.LongText
+  outcomesEn   String          @db.LongText
+  outcomesId   String          @db.LongText
+  featuresEn   String          @db.LongText
+  featuresId   String          @db.LongText
+  techStack    String          @db.Text
+  status       String          @default("IN_DEVELOPMENT")
+  featured     Boolean         @default(false)
+  thumbnailUrl String?         @db.Text
+  githubUrl    String?         @db.Text
+  liveUrl      String?         @db.Text
+  year         String          @default("")
+  sortOrder    Int             @default(0)
+  isVisible    Boolean         @default(true)
+  categoryId   String
+  category     ProjectCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images       ProjectImage[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([featured, sortOrder])
+}
+
+model ProjectImage {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  url       String   @db.Text
+  captionEn String?  @db.Text
+  captionId String?  @db.Text
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId, sortOrder])
+}
+
+model SkillCategory {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  nameEn    String
+  nameId    String
+  sortOrder Int      @default(0)
+  skills    Skill[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Skill {
+  id            String        @id @default(cuid())
+  name          String
+  slug          String        @unique
+  iconKey       String        @default("code")
+  logoUrl       String?       @db.Text
+  levelEn       String        @default("Proficient")
+  levelId       String        @default("Mahir")
+  descriptionEn String        @db.Text
+  descriptionId String        @db.Text
+  sortOrder     Int           @default(0)
+  isVisible     Boolean       @default(true)
+  categoryId    String
+  category      SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([categoryId, sortOrder])
+}
+
+model Experience {
+  id                 String   @id @default(cuid())
+  roleEn             String
+  roleId             String
+  organization       String
+  location           String   @default("")
+  type               String   @default("PROJECT")
+  startDate          String   @default("")
+  endDate            String   @default("")
+  isCurrent          Boolean  @default(false)
+  descriptionEn      String   @db.LongText
+  descriptionId      String   @db.LongText
+  responsibilitiesEn String   @db.LongText
+  responsibilitiesId String   @db.LongText
+  techStack          String   @db.Text
+  imageUrl           String?  @db.Text
+  sortOrder          Int      @default(0)
+  isVisible          Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Education {
+  id            String   @id @default(cuid())
+  institution   String
+  degreeEn      String
+  degreeId      String
+  fieldEn       String
+  fieldId       String
+  location      String   @default("")
+  startDate     String   @default("")
+  endDate       String   @default("")
+  isCurrent     Boolean  @default(false)
+  descriptionEn String   @db.LongText
+  descriptionId String   @db.LongText
+  highlightsEn  String   @db.LongText
+  highlightsId  String   @db.LongText
+  imageUrl      String?  @db.Text
+  sortOrder     Int      @default(0)
+  isVisible     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Certificate {
+  id              String   @id @default(cuid())
+  titleEn         String
+  titleId         String
+  issuer          String
+  issueDate       String   @default("")
+  credentialId    String?
+  verificationUrl String?  @db.Text
+  imageUrl        String?  @db.Text
+  descriptionEn   String?  @db.Text
+  descriptionId   String?  @db.Text
+  sortOrder       Int      @default(0)
+  isVisible       Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Service {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  titleEn        String
+  titleId        String
+  descriptionEn  String   @db.Text
+  descriptionId  String   @db.Text
+  deliverablesEn String   @db.Text
+  deliverablesId String   @db.Text
+  iconKey        String   @default("layers")
+  sortOrder      Int      @default(0)
+  isVisible      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model ContactMessage {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  subject     String
+  projectType String   @default("General")
+  message     String   @db.LongText
+  status      String   @default("UNREAD")
+  ipHash      String   @default("")
+  userAgent   String?  @db.Text
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([ipHash, createdAt])
+}
+
+model SocialLink {
+  id        String   @id @default(cuid())
+  platform  String   @unique
+  label     String
+  url       String   @db.Text
+  handle    String   @default("")
+  iconKey   String   @default("globe")
+  sortOrder Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Media {
+  id              String   @id @default(cuid())
+  filename        String
+  url             String   @db.Text
+  mimeType        String
+  sizeBytes       Int      @default(0)
+  folder          String   @default("general")
+  altText         String   @default("")
+  storageProvider String   @default("EXTERNAL")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([folder, createdAt])
+}
+
+model SiteSettings {
+  id                 String   @id @default(cuid())
+  siteTitleEn        String
+  siteTitleId        String
+  metaDescriptionEn  String   @db.Text
+  metaDescriptionId  String   @db.Text
+  ogImageUrl         String?  @db.Text
+  canonicalUrl       String?
+  keywordsEn         String   @db.Text
+  keywordsId         String   @db.Text
+  defaultTheme       String   @default("dark")
+  defaultLocale      String   @default("en")
+  sectionOrder       String   @db.Text
+  sectionVisibility  String   @db.Text
+  enableTerminal     Boolean  @default(true)
+  enable3D           Boolean  @default(true)
+  enableCustomCursor Boolean  @default(true)
+  updatedAt          DateTime @updatedAt
+}
+
+model PageView {
+  id         String   @id @default(cuid())
+  path       String
+  referrer   String?  @db.Text
+  locale     String   @default("en")
+  deviceType String   @default("desktop")
+  ipHash     String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([path, createdAt])
+  @@index([createdAt])
+}

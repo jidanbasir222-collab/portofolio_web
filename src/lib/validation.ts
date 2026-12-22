@@ -1,0 +1,206 @@
+import { z } from "zod";
+
+export const loginSchema = z.object({
+  email: z.string().trim().email("Valid email is required"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+});
+
+export const contactSchema = z.object({
+  name: z.string().trim().min(2, "Name is too short").max(100, "Name is too long"),
+  email: z.string().trim().email("Please enter a valid email address").max(150),
+  subject: z.string().trim().min(3, "Subject is too short").max(160, "Subject is too long"),
+  projectType: z.string().trim().min(2).max(80),
+  message: z.string().trim().min(10, "Message must be at least 10 characters").max(4000),
+  website: z.string().max(0).optional(), // Honeypot field
+});
+
+export const profileSchema = z.object({
+  fullName: z.string().trim().min(2).max(120),
+  nickname: z.string().trim().min(1).max(60),
+  titleEn: z.string().trim().min(2).max(160),
+  titleId: z.string().trim().min(2).max(160),
+  taglineEn: z.string().trim().min(5).max(400),
+  taglineId: z.string().trim().min(5).max(400),
+  shortIntroEn: z.string().trim().min(10).max(600),
+  shortIntroId: z.string().trim().min(10).max(600),
+  bioEn: z.string().trim().min(10).max(5000),
+  bioId: z.string().trim().min(10).max(5000),
+  philosophyEn: z.string().trim().min(5).max(1500),
+  philosophyId: z.string().trim().min(5).max(1500),
+  focusEn: z.string().trim().min(5).max(1500),
+  focusId: z.string().trim().min(5).max(1500),
+  goalsEn: z.string().trim().min(5).max(1500),
+  goalsId: z.string().trim().min(5).max(1500),
+  strengthsEn: z.array(z.string().trim().min(1)).default([]),
+  strengthsId: z.array(z.string().trim().min(1)).default([]),
+  interestsEn: z.array(z.string().trim().min(1)).default([]),
+  interestsId: z.array(z.string().trim().min(1)).default([]),
+  location: z.string().trim().min(2).max(120),
+  educationSummaryEn: z.string().trim().min(2).max(200),
+  educationSummaryId: z.string().trim().min(2).max(200),
+  availabilityStatus: z.enum(["AVAILABLE", "OPEN_TO_OPPORTUNITIES", "BUSY", "UNAVAILABLE"]),
+  availabilityTextEn: z.string().trim().min(2).max(140),
+  availabilityTextId: z.string().trim().min(2).max(140),
+  avatarUrl: z.string().trim().max(1000).nullable().optional(),
+  cvUrl: z.string().trim().max(1000).nullable().optional(),
+  githubUsername: z.string().trim().max(80).default(""),
+  email: z.string().trim().email().max(150),
+  phone: z.string().trim().max(50).nullable().optional(),
+  whatsapp: z.string().trim().max(200).nullable().optional(),
+});
+
+export const projectSchema = z.object({
+  slug: z.string().trim().min(2).max(140).regex(/^[a-z0-9-]+$/, "Slug must contain lowercase letters, numbers, and hyphens"),
+  title: z.string().trim().min(2).max(160),
+  subtitleEn: z.string().trim().max(300).default(""),
+  subtitleId: z.string().trim().max(300).default(""),
+  shortDescEn: z.string().trim().min(5).max(600),
+  shortDescId: z.string().trim().min(5).max(600),
+  overviewEn: z.string().trim().default(""),
+  overviewId: z.string().trim().default(""),
+  backgroundEn: z.string().trim().default(""),
+  backgroundId: z.string().trim().default(""),
+  problemEn: z.string().trim().default(""),
+  problemId: z.string().trim().default(""),
+  objectivesEn: z.string().trim().default(""),
+  objectivesId: z.string().trim().default(""),
+  roleEn: z.string().trim().default(""),
+  roleId: z.string().trim().default(""),
+  processEn: z.string().trim().default(""),
+  processId: z.string().trim().default(""),
+  challengesEn: z.string().trim().default(""),
+  challengesId: z.string().trim().default(""),
+  solutionsEn: z.string().trim().default(""),
+  solutionsId: z.string().trim().default(""),
+  outcomesEn: z.string().trim().default(""),
+  outcomesId: z.string().trim().default(""),
+  featuresEn: z.array(z.string().trim()).default([]),
+  featuresId: z.array(z.string().trim()).default([]),
+  techStack: z.array(z.string().trim()).default([]),
+  status: z.enum(["CONCEPT", "IN_DEVELOPMENT", "COMPLETED", "ARCHIVED"]),
+  featured: z.boolean().default(false),
+  thumbnailUrl: z.string().trim().max(1000).nullable().optional(),
+  githubUrl: z.string().trim().max(1000).nullable().optional(),
+  liveUrl: z.string().trim().max(1000).nullable().optional(),
+  year: z.string().trim().max(30).default(""),
+  sortOrder: z.number().int().default(0),
+  isVisible: z.boolean().default(true),
+  categoryId: z.string().min(1),
+  images: z
+    .array(
+      z.object({
+        url: z.string().trim().min(1),
+        captionEn: z.string().trim().optional().nullable(),
+        captionId: z.string().trim().optional().nullable(),
+        sortOrder: z.number().int().default(0),
+      })
+    )
+    .optional(),
+});
+
+export const skillSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  slug: z.string().trim().min(1).max(100),
+  iconKey: z.string().trim().max(60).default("code"),
+  logoUrl: z.string().trim().max(1000).nullable().optional(),
+  levelEn: z.string().trim().min(1).max(60),
+  levelId: z.string().trim().min(1).max(60),
+  descriptionEn: z.string().trim().min(2).max(600),
+  descriptionId: z.string().trim().min(2).max(600),
+  sortOrder: z.number().int().default(0),
+  isVisible: z.boolean().default(true),
+  categoryId: z.string().min(1),
+});
+
+export const experienceSchema = z.object({
+  roleEn: z.string().trim().min(2).max(160),
+  roleId: z.string().trim().min(2).max(160),
+  organization: z.string().trim().min(2).max(160),
+  location: z.string().trim().max(120).default(""),
+  type: z.enum(["INTERNSHIP", "PROJECT", "CAREER_GOAL", "FREELANCE", "FULLTIME"]),
+  startDate: z.string().trim().max(60).default(""),
+  endDate: z.string().trim().max(60).default(""),
+  isCurrent: z.boolean().default(false),
+  descriptionEn: z.string().trim().min(5).max(3000),
+  descriptionId: z.string().trim().min(5).max(3000),
+  responsibilitiesEn: z.array(z.string().trim()).default([]),
+  responsibilitiesId: z.array(z.string().trim()).default([]),
+  techStack: z.array(z.string().trim()).default([]),
+  imageUrl: z.string().trim().max(1000).nullable().optional(),
+  sortOrder: z.number().int().default(0),
+  isVisible: z.boolean().default(true),
+});
+
+export const educationSchema = z.object({
+  institution: z.string().trim().min(2).max(160),
+  degreeEn: z.string().trim().min(2).max(160),
+  degreeId: z.string().trim().min(2).max(160),
+  fieldEn: z.string().trim().min(2).max(160),
+  fieldId: z.string().trim().min(2).max(160),
+  location: z.string().trim().max(120).default(""),
+  startDate: z.string().trim().max(60).default(""),
+  endDate: z.string().trim().max(60).default(""),
+  isCurrent: z.boolean().default(false),
+  descriptionEn: z.string().trim().min(5).max(3000),
+  descriptionId: z.string().trim().min(5).max(3000),
+  highlightsEn: z.array(z.string().trim()).default([]),
+  highlightsId: z.array(z.string().trim()).default([]),
+  imageUrl: z.string().trim().max(1000).nullable().optional(),
+  sortOrder: z.number().int().default(0),
+  isVisible: z.boolean().default(true),
+});
+
+export const certificateSchema = z.object({
+  titleEn: z.string().trim().min(2).max(200),
+  titleId: z.string().trim().min(2).max(200),
+  issuer: z.string().trim().min(2).max(160),
+  issueDate: z.string().trim().max(60).default(""),
+  credentialId: z.string().trim().max(120).nullable().optional(),
+  verificationUrl: z.string().trim().max(1000).nullable().optional(),
+  imageUrl: z.string().trim().max(1000).nullable().optional(),
+  descriptionEn: z.string().trim().max(1000).nullable().optional(),
+  descriptionId: z.string().trim().max(1000).nullable().optional(),
+  sortOrder: z.number().int().default(0),
+  isVisible: z.boolean().default(true),
+});
+
+export const serviceSchema = z.object({
+  slug: z.string().trim().min(2).max(120),
+  titleEn: z.string().trim().min(2).max(140),
+  titleId: z.string().trim().min(2).max(140),
+  descriptionEn: z.string().trim().min(5).max(1000),
+  descriptionId: z.string().trim().min(5).max(1000),
+  deliverablesEn: z.array(z.string().trim()).default([]),
+  deliverablesId: z.array(z.string().trim()).default([]),
+  iconKey: z.string().trim().max(60).default("layers"),
+  sortOrder: z.number().int().default(0),
+  isVisible: z.boolean().default(true),
+});
+
+export const socialLinkSchema = z.object({
+  platform: z.string().trim().min(1).max(50),
+  label: z.string().trim().min(1).max(80),
+  url: z.string().trim().max(1000),
+  handle: z.string().trim().max(120).default(""),
+  iconKey: z.string().trim().max(60).default("globe"),
+  sortOrder: z.number().int().default(0),
+  isVisible: z.boolean().default(true),
+});
+
+export const siteSettingsSchema = z.object({
+  siteTitleEn: z.string().trim().min(2).max(160),
+  siteTitleId: z.string().trim().min(2).max(160),
+  metaDescriptionEn: z.string().trim().min(5).max(500),
+  metaDescriptionId: z.string().trim().min(5).max(500),
+  ogImageUrl: z.string().trim().max(1000).nullable().optional(),
+  canonicalUrl: z.string().trim().max(500).nullable().optional(),
+  keywordsEn: z.string().trim().max(500),
+  keywordsId: z.string().trim().max(500),
+  defaultTheme: z.enum(["dark", "light", "system"]),
+  defaultLocale: z.enum(["en", "id"]),
+  sectionOrder: z.array(z.string().trim()).min(1),
+  sectionVisibility: z.record(z.string(), z.boolean()),
+  enableTerminal: z.boolean(),
+  enable3D: z.boolean(),
+  enableCustomCursor: z.boolean(),
+});
