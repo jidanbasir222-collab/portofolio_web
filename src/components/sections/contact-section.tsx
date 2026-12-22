@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { motion } from "motion/react";
 import {
   AlertCircle,
   ArrowUpRight,
@@ -40,7 +41,7 @@ export function ContactSection({
   profile: ProfileDTO;
   socialLinks: SocialLinkDTO[];
 }) {
-  const { t } = useApp();
+  const { t, reducedMotion } = useApp();
   const [submitState, setSubmitState] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -98,11 +99,17 @@ export function ContactSection({
   };
 
   return (
-    <section id="contact" className="portfolio-section portfolio-contact relative">
+    <section id="contact" className="relative py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left Narrative + Direct Channels */}
-          <div className="lg:col-span-5 flex flex-col justify-between">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-5 flex flex-col justify-between"
+          >
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-secondary)]">
                 {t.contact.eyebrow}
@@ -122,13 +129,13 @@ export function ContactSection({
               <div className="space-y-2.5">
                 <a
                   href={`mailto:${profile.email}`}
-                  className="contact-channel flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3 text-sm transition-colors hover:border-[var(--accent)]"
+                  className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3 text-sm transition-colors hover:border-[var(--accent)]"
                 >
                   <div className="flex items-center gap-3">
-                    <Mail className="h-4 w-4 text-[var(--accent-secondary)]" />
-                    <span className="font-medium text-[var(--text)]">{profile.email}</span>
+                    <Mail className="h-4 w-4 text-[var(--accent-secondary)] shrink-0" />
+                    <span className="font-medium text-[var(--text)] break-all">{profile.email}</span>
                   </div>
-                  <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />
+                  <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
                 </a>
 
                 {socialLinks
@@ -139,13 +146,13 @@ export function ContactSection({
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="contact-channel flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3 text-sm transition-colors hover:border-[var(--accent)]"
+                      className="flex items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-3 text-sm transition-colors hover:border-[var(--accent)]"
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="text-[var(--accent)]">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="text-[var(--accent)] shrink-0">
                           <SocialIcon platform={link.platform} />
                         </span>
-                        <div>
+                        <div className="min-w-0 truncate">
                           <span className="font-medium text-[var(--text)]">{link.label}</span>
                           {link.handle && (
                             <span className="ml-2 font-mono text-xs text-[var(--text-muted)]">
@@ -154,19 +161,25 @@ export function ContactSection({
                           )}
                         </div>
                       </div>
-                      <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)]" />
+                      <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)] shrink-0" />
                     </a>
                   ))}
               </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right Form */}
-          <div className="lg:col-span-7">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.5, delay: 0.08 }}
+            className="lg:col-span-7"
+          >
             <form
               onSubmit={handleSubmit(onSubmit)}
               noValidate
-              className="contact-form rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8 space-y-5"
+              className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8 space-y-5"
             >
               {/* Honeypot anti-spam field */}
               <input
@@ -282,7 +295,7 @@ export function ContactSection({
                 <span>{isSubmitting ? t.contact.sending : t.contact.submit}</span>
               </Button>
             </form>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

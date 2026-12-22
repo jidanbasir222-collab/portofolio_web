@@ -58,9 +58,15 @@ export function TimelineSection({
   }, [educations, experiences, filter, locale, t]);
 
   return (
-    <section id="experience" className="portfolio-section portfolio-timeline relative">
+    <section id="experience" className="relative border-b border-[var(--border)] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+        >
           <div className="max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
               {t.timeline.eyebrow}
@@ -73,7 +79,7 @@ export function TimelineSection({
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter timeline">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Timeline filter">
             {(
               [
                 { id: "all", label: t.timeline.combinedTab },
@@ -84,7 +90,8 @@ export function TimelineSection({
               <button
                 key={tab.id}
                 type="button"
-                aria-pressed={filter === tab.id}
+                role="tab"
+                aria-selected={filter === tab.id}
                 onClick={() => setFilter(tab.id)}
                 className={cn(
                   "rounded-lg border px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer",
@@ -97,24 +104,24 @@ export function TimelineSection({
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Vertical Timeline */}
         <div className="relative mt-12 pl-6 sm:pl-10">
           {/* Vertical Spine */}
           <div
             aria-hidden="true"
-            className="timeline-spine absolute bottom-2 left-2 top-2 w-px bg-gradient-to-b from-[var(--accent)] via-[var(--accent-secondary)]/60 to-[var(--border)] sm:left-3"
+            className="absolute bottom-2 left-2 top-2 w-px bg-gradient-to-b from-[var(--accent)] via-[var(--accent-secondary)]/60 to-[var(--border)] sm:left-3"
           />
 
           <div className="space-y-8">
             {items.map((item, idx) => (
               <motion.div
                 key={item.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+                initial={reducedMotion ? false : { opacity: 0, x: -18 }}
+                whileInView={reducedMotion ? undefined : { opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.45, delay: reducedMotion ? 0 : Math.min(idx * 0.04, 0.2) }}
+                transition={{ duration: 0.45, delay: reducedMotion ? 0 : idx * 0.05 }}
                 className="relative"
               >
                 {/* Node Dot */}
@@ -138,7 +145,7 @@ export function TimelineSection({
                   )}
                 </div>
 
-                <div className="timeline-entry rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 transition-colors hover:border-[var(--border-strong)] sm:p-7">
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 transition-colors hover:border-[var(--border-strong)] sm:p-7">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">

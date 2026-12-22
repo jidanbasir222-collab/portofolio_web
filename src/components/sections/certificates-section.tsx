@@ -1,22 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion } from "motion/react";
 import { Award, ExternalLink, Maximize2 } from "lucide-react";
 import { useApp } from "@/components/providers/app-providers";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { CertificateDTO } from "@/lib/data";
 
 export function CertificatesSection({ certificates }: { certificates: CertificateDTO[] }) {
-  const { locale, t } = useApp();
+  const { locale, t, reducedMotion } = useApp();
   const [activeCert, setActiveCert] = useState<CertificateDTO | null>(null);
 
-  // Gracefully hide section when no certificates are available
   if (!certificates || certificates.length === 0) {
     return null;
   }
 
   return (
-    <section id="certificates" className="portfolio-section portfolio-certificates relative">
+    <section id="certificates" className="relative border-b border-[var(--border)] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-secondary)]">
@@ -31,13 +31,17 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {certificates.map((cert) => {
+          {certificates.map((cert, idx) => {
             const title = locale === "id" ? cert.titleId : cert.titleEn;
             const desc = locale === "id" ? cert.descriptionId : cert.descriptionEn;
             return (
-              <article
+              <motion.article
                 key={cert.id}
-                className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] transition-colors hover:border-[var(--accent)]/60"
+                initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.35, delay: reducedMotion ? 0 : idx * 0.05 }}
+                className="group flex flex-col justify-between overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent)]/60"
               >
                 <div>
                   <button
@@ -92,7 +96,7 @@ export function CertificatesSection({ certificates }: { certificates: Certificat
                     </a>
                   )}
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

@@ -1,18 +1,25 @@
 "use client";
 
 import React from "react";
+import { motion } from "motion/react";
 import { Activity, AlertCircle, ArrowUpRight, GitFork, Star } from "lucide-react";
 import { GitHubIcon } from "@/components/common/brand-icons";
 import { useApp } from "@/components/providers/app-providers";
 import type { GitHubPortfolioPayload } from "@/lib/github";
 
 export function GitHubSection({ data }: { data: GitHubPortfolioPayload }) {
-  const { t } = useApp();
+  const { t, reducedMotion } = useApp();
 
   return (
-    <section id="github" className="portfolio-section portfolio-github relative">
+    <section id="github" className="relative border-b border-[var(--border)] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+        >
           <div className="max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-secondary)]">
               {t.github.eyebrow}
@@ -37,7 +44,7 @@ export function GitHubSection({ data }: { data: GitHubPortfolioPayload }) {
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           )}
-        </div>
+        </motion.div>
 
         {data.status !== "ok" || !data.user ? (
           <div className="mt-10 flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 text-sm text-[var(--text-muted)]">
@@ -66,14 +73,18 @@ export function GitHubSection({ data }: { data: GitHubPortfolioPayload }) {
                 </span>
               </div>
 
-              <div data-repo-list className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {data.repos.map((repo) => (
-                  <a
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {data.repos.map((repo, idx) => (
+                  <motion.a
                     key={repo.id}
                     href={repo.htmlUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="github-repo group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--accent)]/60"
+                    initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                    whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{ duration: 0.3, delay: reducedMotion ? 0 : idx * 0.04 }}
+                    className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent)]/60"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -100,7 +111,7 @@ export function GitHubSection({ data }: { data: GitHubPortfolioPayload }) {
                         </span>
                       </div>
                     </div>
-                  </a>
+                  </motion.a>
                 ))}
               </div>
             </div>
@@ -114,7 +125,7 @@ export function GitHubSection({ data }: { data: GitHubPortfolioPayload }) {
                 </h3>
               </div>
 
-              <div className="github-activity rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
                 {data.events.length === 0 ? (
                   <p className="text-xs text-[var(--text-muted)]">{t.github.noActivity}</p>
                 ) : (

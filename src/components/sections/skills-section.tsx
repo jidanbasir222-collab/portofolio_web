@@ -86,9 +86,15 @@ export function SkillsSection({ categories }: { categories: SkillCategoryDTO[] }
   }, [categories, selectedCategory, locale]);
 
   return (
-    <section id="skills" className="portfolio-section portfolio-skills relative">
+    <section id="skills" className="relative border-b border-[var(--border)] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+        >
           <div className="max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
               {t.skills.eyebrow}
@@ -102,10 +108,11 @@ export function SkillsSection({ categories }: { categories: SkillCategoryDTO[] }
           </div>
 
           {/* Category Filters */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter skills">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Skill categories">
             <button
               type="button"
-              aria-pressed={selectedCategory === "all"}
+              role="tab"
+              aria-selected={selectedCategory === "all"}
               onClick={() => setSelectedCategory("all")}
               className={cn(
                 "rounded-lg border px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer",
@@ -120,7 +127,8 @@ export function SkillsSection({ categories }: { categories: SkillCategoryDTO[] }
               <button
                 key={cat.id}
                 type="button"
-                aria-pressed={selectedCategory === cat.slug}
+                role="tab"
+                aria-selected={selectedCategory === cat.slug}
                 onClick={() => setSelectedCategory(cat.slug)}
                 className={cn(
                   "rounded-lg border px-3.5 py-1.5 font-mono text-xs transition-colors cursor-pointer",
@@ -133,21 +141,22 @@ export function SkillsSection({ categories }: { categories: SkillCategoryDTO[] }
               </button>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Interactive Technology Cards Grid */}
         <motion.div
           layout={!reducedMotion}
-          className="skill-list mt-10"
+          className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
-          {visibleSkills.map((skill) => (
+          {visibleSkills.map((skill, idx) => (
             <motion.div
               key={skill.id}
               layout={!reducedMotion}
-              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="skill-row group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-colors duration-200 hover:border-[var(--accent)]/60"
+              initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+              whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.3, delay: reducedMotion ? 0 : Math.min(idx * 0.025, 0.25) }}
+              className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent)]/60"
             >
               <div>
                 <div className="flex items-start justify-between gap-3">

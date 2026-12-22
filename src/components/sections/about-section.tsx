@@ -12,6 +12,7 @@ gsap.registerPlugin(ScrollTrigger);
 export function AboutSection({ profile }: { profile: ProfileDTO }) {
   const { locale, t, reducedMotion } = useApp();
   const sectionRef = useRef<HTMLElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (reducedMotion || !sectionRef.current) return;
@@ -30,6 +31,18 @@ export function AboutSection({ profile }: { profile: ProfileDTO }) {
         },
       });
 
+      if (imageRef.current) {
+        gsap.to(imageRef.current, {
+          yPercent: -6,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -42,13 +55,12 @@ export function AboutSection({ profile }: { profile: ProfileDTO }) {
   const educationSummary = locale === "id" ? profile.educationSummaryId : profile.educationSummaryEn;
   const strengths = locale === "id" ? profile.strengthsId : profile.strengthsEn;
   const interests = locale === "id" ? profile.interestsId : profile.interestsEn;
-  const tagline = locale === "id" ? profile.taglineId : profile.taglineEn;
 
   return (
     <section
       id="about"
       ref={sectionRef}
-      className="portfolio-section portfolio-about relative"
+      className="relative border-b border-[var(--border)] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
@@ -59,38 +71,32 @@ export function AboutSection({ profile }: { profile: ProfileDTO }) {
           <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl lg:text-5xl">
             {t.about.heading}
           </h2>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
-            {tagline}
-          </p>
         </div>
 
         {/* Editorial + Bento Composition */}
-        <div className="about-layout grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Profile portrait */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Portrait Card with subtle parallax */}
           <div
             data-about-reveal
             className="lg:col-span-4 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)]"
           >
-            <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-elevated)]">
+            <div ref={imageRef} className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--bg-elevated)]">
               {profile.avatarUrl ? (
                 <img
                   src={profile.avatarUrl}
                   alt={profile.fullName}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
                   loading="lazy"
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-between p-6">
                   <div className="flex w-full items-center justify-between font-mono text-[11px] text-[var(--text-muted)]">
-                    <span>{profile.location}</span>
+                    <span>ID // AZB</span>
                     <span>{profile.nickname.toUpperCase()}</span>
                   </div>
-                  <div className="flex flex-col items-center gap-3 text-center">
-                    <span className="font-display text-4xl font-medium tracking-tight text-[var(--text)] sm:text-5xl">
-                      {profile.nickname}
-                    </span>
-                    <span className="max-w-[18ch] text-xs leading-relaxed text-[var(--text-muted)]">
-                      {locale === "id" ? profile.titleId : profile.titleEn}
+                  <div className="flex h-28 w-28 items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-secondary)]">
+                    <span className="font-display text-3xl font-bold tracking-tighter text-[var(--text)]">
+                      AZ<span className="text-[var(--accent)]">.</span>
                     </span>
                   </div>
                   <p className="text-center font-mono text-[11px] text-[var(--text-muted)]">

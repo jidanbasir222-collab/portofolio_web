@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -40,7 +41,7 @@ export function ProjectCaseStudyView({
   profile,
   socialLinks,
 }: CaseStudyViewProps) {
-  const { locale, t } = useApp();
+  const { locale, t, reducedMotion } = useApp();
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
 
   const subtitle = locale === "id" ? project.subtitleId : project.subtitleEn;
@@ -58,14 +59,13 @@ export function ProjectCaseStudyView({
   const statusLabel = t.projects.statuses[project.status] || project.status;
 
   return (
-    <div className="portfolio-case min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <PageViewTracker />
       <Navbar cvUrl={profile.cvUrl} nickname={profile.nickname} />
       <CommandPalette profile={profile} projects={allProjects} socialLinks={socialLinks} />
 
       <main className="pt-28 pb-24">
         <article className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          {/* Back Breadcrumb */}
           <Link
             href="/#projects"
             className="inline-flex items-center gap-2 font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
@@ -74,8 +74,12 @@ export function ProjectCaseStudyView({
             <span>{t.caseStudy.backToProjects}</span>
           </Link>
 
-          {/* Header */}
-          <header className="mt-8 border-b border-[var(--border)] pb-10">
+          <motion.header
+            initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            className="mt-8 border-b border-[var(--border)] pb-10"
+          >
             <div className="flex flex-wrap items-center gap-3">
               <Badge variant="accent">{categoryName}</Badge>
               <Badge variant="cyan">{statusLabel}</Badge>
@@ -91,7 +95,6 @@ export function ProjectCaseStudyView({
               {subtitle || (locale === "id" ? project.shortDescId : project.shortDescEn)}
             </p>
 
-            {/* External Action Links */}
             {(project.githubUrl || project.liveUrl) && (
               <div className="mt-6 flex flex-wrap gap-3">
                 {project.githubUrl && (
@@ -118,21 +121,24 @@ export function ProjectCaseStudyView({
                 )}
               </div>
             )}
-          </header>
+          </motion.header>
 
-          {/* Hero Visual */}
           {project.thumbnailUrl && (
-            <div className="case-hero mt-10 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]">
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.08 }}
+              className="mt-10 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)]"
+            >
               <img
                 src={project.thumbnailUrl}
                 alt={project.title}
                 className="max-h-[540px] w-full object-cover"
               />
-            </div>
+            </motion.div>
           )}
 
-          {/* Metadata Summary Bento */}
-          <section className="case-meta mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
               <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                 {t.caseStudy.myRole}
@@ -159,7 +165,6 @@ export function ProjectCaseStudyView({
             </div>
           </section>
 
-          {/* Overview & Background */}
           <section className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-8">
               <div>
@@ -183,7 +188,6 @@ export function ProjectCaseStudyView({
               )}
             </div>
 
-            {/* Tech Stack & Features Sidebar */}
             <aside className="lg:col-span-5 space-y-6">
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6">
                 <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
@@ -221,7 +225,6 @@ export function ProjectCaseStudyView({
             </aside>
           </section>
 
-          {/* Problem & Objectives */}
           {(problem || objectives) && (
             <section className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
               {problem && (
@@ -249,7 +252,6 @@ export function ProjectCaseStudyView({
             </section>
           )}
 
-          {/* Development Process */}
           {processText && (
             <section className="mt-12 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 sm:p-8">
               <h2 className="font-display text-2xl font-bold text-[var(--text)]">
@@ -261,7 +263,6 @@ export function ProjectCaseStudyView({
             </section>
           )}
 
-          {/* Challenges & Solutions */}
           {(challenges || solutions) && (
             <section className="mt-12">
               <h2 className="font-display text-2xl font-bold text-[var(--text)]">
@@ -292,7 +293,6 @@ export function ProjectCaseStudyView({
             </section>
           )}
 
-          {/* Gallery */}
           {project.images.length > 0 && (
             <section className="mt-12">
               <h2 className="font-display text-2xl font-bold text-[var(--text)]">
@@ -332,7 +332,6 @@ export function ProjectCaseStudyView({
             </section>
           )}
 
-          {/* Outcomes */}
           {outcomes && (
             <section className="mt-12 rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/8 p-6 sm:p-8">
               <h2 className="font-display text-2xl font-bold text-[var(--text)]">
@@ -344,7 +343,6 @@ export function ProjectCaseStudyView({
             </section>
           )}
 
-          {/* Previous / Next Navigation */}
           {(prevProject || nextProject) && (
             <nav
               aria-label="Project navigation"

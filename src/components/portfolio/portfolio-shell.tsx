@@ -77,14 +77,14 @@ export function PortfolioShell({
   };
 
   return (
-    <div className="portfolio-shell min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       <Preloader />
       <CustomCursor enabled={settings.enableCustomCursor} />
       <PageViewTracker />
       <Navbar cvUrl={profile.cvUrl} nickname={profile.nickname} />
       <CommandPalette profile={profile} projects={projects} socialLinks={socialLinks} />
 
-      <main className="portfolio-main">{settings.sectionOrder.map((sectionKey) => renderSection(sectionKey))}</main>
+      <main>{settings.sectionOrder.map((sectionKey) => renderSection(sectionKey))}</main>
 
       <Footer profile={profile} socialLinks={socialLinks} />
     </div>

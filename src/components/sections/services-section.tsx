@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { motion } from "motion/react";
 import {
   ArrowUpRight,
   Globe,
@@ -30,14 +31,20 @@ function ServiceIcon({ iconKey }: { iconKey: string }) {
 }
 
 export function ServicesSection({ services }: { services: ServiceDTO[] }) {
-  const { locale, t } = useApp();
+  const { locale, t, reducedMotion } = useApp();
 
   if (!services || services.length === 0) return null;
 
   return (
-    <section id="services" className="portfolio-section portfolio-services relative">
+    <section id="services" className="relative border-b border-[var(--border)] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
+        >
           <div className="max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
               {t.services.eyebrow}
@@ -56,24 +63,31 @@ export function ServicesSection({ services }: { services: ServiceDTO[] }) {
             <span>{t.services.ctaButton}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
-        </div>
+        </motion.div>
 
-        <div className="service-list mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((svc) => {
+        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {services.map((svc, idx) => {
             const title = locale === "id" ? svc.titleId : svc.titleEn;
             const description = locale === "id" ? svc.descriptionId : svc.descriptionEn;
             const deliverables = locale === "id" ? svc.deliverablesId : svc.deliverablesEn;
 
             return (
-              <div
+              <motion.div
                 key={svc.id}
-                className="service-item group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 transition-colors duration-200 hover:border-[var(--accent)]/60"
+                initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.35, delay: reducedMotion ? 0 : Math.min(idx * 0.04, 0.24) }}
+                className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[var(--accent)]/60"
               >
                 <div>
                   <div className="flex items-center justify-between">
-                    <div className="flex h-8 w-8 items-center justify-center text-[var(--accent-secondary)]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg-secondary)] transition-colors group-hover:border-[var(--accent)]/50">
                       <ServiceIcon iconKey={svc.iconKey} />
                     </div>
+                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                      0{idx + 1}
+                    </span>
                   </div>
 
                   <h3 className="mt-5 font-display text-lg font-semibold text-[var(--text)]">
@@ -94,7 +108,7 @@ export function ServicesSection({ services }: { services: ServiceDTO[] }) {
                     ))}
                   </ul>
                 )}
-              </div>
+              </motion.div>
             );
           })}
         </div>

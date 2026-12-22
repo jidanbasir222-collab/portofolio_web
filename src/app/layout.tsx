@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
+import { Space_Grotesk, Inter, Geist_Mono } from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
 import { getPortfolioData } from "@/lib/data";
 import { getSiteUrl } from "@/lib/env";
 import "./globals.css";
 
-const anybody = localFont({
-  src: "./fonts/anybody/latin.woff2",
-  weight: "100 900",
-  variable: "--font-anybody",
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
   display: "swap",
 });
 
-const figtree = localFont({
-  src: "./fonts/figtree/latin.woff2",
-  weight: "300 900",
-  variable: "--font-figtree",
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -85,7 +89,7 @@ export default async function RootLayout({
   return (
     <html
       lang={settings.defaultLocale || "en"}
-      className={`${anybody.variable} ${figtree.variable} dark`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${geistMono.variable} dark`}
       suppressHydrationWarning
     >
       <head>

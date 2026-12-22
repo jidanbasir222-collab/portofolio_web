@@ -16,7 +16,7 @@ export function Footer({
   const { t } = useApp();
 
   return (
-    <footer className="portfolio-footer border-t border-[var(--border)] bg-[var(--bg-elevated)] py-12">
+    <footer className="border-t border-[var(--border)] bg-[var(--bg-elevated)] py-12">
       <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
         <div>
           <Link href="/" className="font-display text-lg font-bold text-[var(--text)]">

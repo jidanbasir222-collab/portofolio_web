@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { Terminal as TerminalIcon } from "lucide-react";
 import { useApp } from "@/components/providers/app-providers";
 import type { ExperienceDTO, ProfileDTO, ProjectDTO, SkillCategoryDTO, SocialLinkDTO } from "@/lib/data";
@@ -39,7 +40,7 @@ export function TerminalSection({
   experiences,
   socialLinks,
 }: TerminalSectionProps) {
-  const { locale, t } = useApp();
+  const { locale, t, reducedMotion } = useApp();
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
@@ -220,9 +221,15 @@ export function TerminalSection({
   };
 
   return (
-    <section id="terminal" className="portfolio-section portfolio-terminal relative">
+    <section id="terminal" className="relative border-b border-[var(--border)] py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="max-w-2xl"
+        >
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">
             {t.terminal.eyebrow}
           </p>
@@ -232,15 +239,19 @@ export function TerminalSection({
           <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
             {t.terminal.subtitle}
           </p>
-        </div>
+        </motion.div>
 
         {/* Simulated Terminal Window */}
-        <div
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5, delay: 0.08 }}
           onClick={() => inputRef.current?.focus()}
-          className="terminal-window mt-10 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#09090B] text-[#FAFAFA] shadow-2xl"
+          className="mt-10 overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#09090B] text-[#FAFAFA] shadow-2xl"
         >
           {/* Window Header */}
-          <div className="terminal-window-header flex items-center justify-between border-b border-white/10 bg-[#18181B] px-4 py-3">
+          <div className="flex items-center justify-between border-b border-white/10 bg-[#18181B] px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-zinc-600" />
               <span className="h-2.5 w-2.5 rounded-full bg-zinc-600" />
@@ -255,8 +266,8 @@ export function TerminalSection({
             </span>
           </div>
 
-          {/* Quick Command Chips (Accessible on mobile) */}
-          <div className="terminal-window-commands flex flex-wrap gap-1.5 border-b border-white/10 bg-[#111114] px-4 py-2.5">
+          {/* Quick Command Chips */}
+          <div className="flex flex-wrap gap-1.5 border-b border-white/10 bg-[#111114] px-4 py-2.5">
             {SUPPORTED_COMMANDS.map((cmd) => (
               <button
                 key={cmd}
@@ -314,7 +325,7 @@ export function TerminalSection({
               />
             </div>
           </div>
-        </div>
+        </motion.div>
 
         <p className="mt-3 font-mono text-[11px] text-[var(--text-muted)]">{t.terminal.hint}</p>
       </div>

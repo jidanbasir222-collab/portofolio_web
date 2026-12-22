@@ -90,11 +90,11 @@ export function Navbar({ cvUrl, nickname = "Zidan" }: NavbarProps) {
   };
 
   return (
-    <header className="portfolio-navbar fixed inset-x-0 top-0 z-50 pointer-events-none">
+    <header className="fixed inset-x-0 top-0 z-50 pointer-events-none">
       {/* Scroll progress indicator */}
-      <div className="portfolio-navbar__progress-track h-[2px] w-full bg-transparent">
+      <div className="h-[2px] w-full bg-transparent">
         <div
-          className="portfolio-navbar__progress h-full transition-[width] duration-75"
+          className="h-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-secondary)] transition-[width] duration-75"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
@@ -102,9 +102,8 @@ export function Navbar({ cvUrl, nickname = "Zidan" }: NavbarProps) {
       <div className="mx-auto max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
         <nav
           aria-label="Primary Navigation"
-          data-scrolled={scrolled}
           className={cn(
-            "portfolio-navbar__bar pointer-events-auto flex items-center justify-between rounded-xl border px-3.5 py-2.5 transition-all duration-300 sm:px-5",
+            "pointer-events-auto flex items-center justify-between rounded-xl border px-3.5 py-2.5 transition-all duration-300 sm:px-5",
             scrolled
               ? "border-[var(--border-strong)] bg-[var(--bg-elevated)]/90 backdrop-blur-md shadow-lg shadow-black/20"
               : "border-[var(--border)] bg-[var(--bg-elevated)]/70 backdrop-blur-sm"
@@ -115,8 +114,27 @@ export function Navbar({ cvUrl, nickname = "Zidan" }: NavbarProps) {
             href="/"
             className="group flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           >
-            <span className="portfolio-navbar__wordmark font-display font-semibold text-[var(--text)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-secondary)] transition-colors group-hover:border-[var(--accent)]">
+              <svg width="20" height="20" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <path
+                  d="M6 27L14 9L22 27M8.5 21.5H19.5"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M21 10H30L21 26H30"
+                  stroke="var(--accent)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+            <span className="font-display text-sm font-semibold tracking-tight text-[var(--text)]">
               {nickname}
+              <span className="text-[var(--accent)]">.</span>
             </span>
           </Link>
 
@@ -141,7 +159,7 @@ export function Navbar({ cvUrl, nickname = "Zidan" }: NavbarProps) {
                       <motion.span
                         layoutId="nav-active-pill"
                         transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        className="portfolio-navbar__active absolute inset-0 -z-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-secondary)]"
+                        className="absolute inset-0 -z-10 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-secondary)]"
                       />
                     )}
                     {item.label}
@@ -232,7 +250,7 @@ export function Navbar({ cvUrl, nickname = "Zidan" }: NavbarProps) {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2 }}
-            className="portfolio-navbar__mobile-panel pointer-events-auto mt-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 p-4 backdrop-blur-lg shadow-2xl lg:hidden"
+            className="pointer-events-auto mt-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)]/95 p-4 backdrop-blur-lg shadow-2xl lg:hidden"
           >
             <ul className="flex flex-col gap-1">
               {navLinks.map((item) => (
