@@ -75,7 +75,7 @@ function LoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@zaidanbasir.dev"
+              placeholder="jidanbasir222@gmail.com"
             />
           </div>
 

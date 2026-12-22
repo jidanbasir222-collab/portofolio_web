@@ -250,13 +250,39 @@ export const DEFAULT_PROFILE: ProfileDTO = {
   availabilityStatus: "AVAILABLE",
   availabilityTextEn: "Open to Internship, Freelance & Collaboration",
   availabilityTextId: "Terbuka untuk Magang, Freelance & Kolaborasi",
-  avatarUrl: null,
+  avatarUrl: "/images/profile.png",
   cvUrl: null,
   githubUsername: "jidanbasir222-collab",
   email: "jidanbasir222@gmail.com",
   phone: null,
   whatsapp: null,
 };
+
+function withGitHubFallback(
+  profile: ProfileDTO,
+  socialLinks: SocialLinkDTO[],
+): SocialLinkDTO[] {
+  if (
+    !profile.githubUsername ||
+    socialLinks.some((link) => link.platform.toLowerCase() === "github")
+  ) {
+    return socialLinks;
+  }
+
+  return [
+    ...socialLinks,
+    {
+      id: "default-github-link",
+      platform: "github",
+      label: "GitHub",
+      url: `https://github.com/${profile.githubUsername}`,
+      handle: `@${profile.githubUsername}`,
+      iconKey: "github",
+      sortOrder: 1,
+      isVisible: true,
+    },
+  ];
+}
 
 export const DEFAULT_SETTINGS: SiteSettingsDTO = {
   id: "default-settings",
@@ -300,7 +326,7 @@ export async function getPortfolioData(): Promise<PortfolioDataBundle> {
       educations: [],
       certificates: [],
       services: [],
-      socialLinks: [],
+      socialLinks: withGitHubFallback(DEFAULT_PROFILE, []),
     };
   }
 
@@ -344,6 +370,9 @@ export async function getPortfolioData(): Promise<PortfolioDataBundle> {
     const profile: ProfileDTO = profileRow
       ? {
           ...profileRow,
+          avatarUrl: profileRow.avatarUrl || DEFAULT_PROFILE.avatarUrl,
+          githubUsername: profileRow.githubUsername || DEFAULT_PROFILE.githubUsername,
+          email: profileRow.email || DEFAULT_PROFILE.email,
           strengthsEn: safeJsonParse<string[]>(profileRow.strengthsEn, []),
           strengthsId: safeJsonParse<string[]>(profileRow.strengthsId, []),
           interestsEn: safeJsonParse<string[]>(profileRow.interestsEn, []),
@@ -399,7 +428,7 @@ export async function getPortfolioData(): Promise<PortfolioDataBundle> {
       educations,
       certificates: certificateRows,
       services,
-      socialLinks,
+      socialLinks: withGitHubFallback(profile, socialLinks),
     };
   } catch (err) {
     console.warn("Database fallback used in getPortfolioData:", err);
@@ -413,7 +442,7 @@ export async function getPortfolioData(): Promise<PortfolioDataBundle> {
       educations: [],
       certificates: [],
       services: [],
-      socialLinks: [],
+      socialLinks: withGitHubFallback(DEFAULT_PROFILE, []),
     };
   }
 }

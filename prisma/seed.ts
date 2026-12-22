@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   // 1. Initialize Admin User safely (idempotent)
-  const adminEmail = process.env.ADMIN_INIT_EMAIL || "admin@zaidanbasir.dev";
+  const adminEmail = process.env.ADMIN_INIT_EMAIL || "jidanbasir222@gmail.com";
   const adminPassword = process.env.ADMIN_INIT_PASSWORD || "ChangeMeImmediately123!";
   const adminName = process.env.ADMIN_INIT_NAME || "Ahmad Zaidan Basir";
 
@@ -896,7 +896,7 @@ async function main() {
   const socials = [
     { platform: "github", label: "GitHub", url: "https://github.com/jidanbasir222-collab", handle: "@jidanbasir222-collab", iconKey: "github", sortOrder: 1, isVisible: true },
     { platform: "linkedin", label: "LinkedIn", url: "https://linkedin.com/in/ahmad-zaidan-basir", handle: "Ahmad Zaidan Basir", iconKey: "linkedin", sortOrder: 2, isVisible: true },
-    { platform: "instagram", label: "Instagram", url: "https://instagram.com/", handle: "@zidan", iconKey: "instagram", sortOrder: 3, isVisible: true },
+    { platform: "instagram", label: "Instagram", url: "https://www.instagram.com/ahmzaidn?hvrq=MXZseHdzbWtwYXR3NQ==", handle: "@ahmzaidn", iconKey: "instagram", sortOrder: 3, isVisible: true },
     { platform: "whatsapp", label: "WhatsApp", url: "https://wa.me/", handle: "WhatsApp Chat", iconKey: "message-circle", sortOrder: 4, isVisible: true },
     { platform: "email", label: "Email", url: "mailto:jidanbasir222@gmail.com", handle: "jidanbasir222@gmail.com", iconKey: "mail", sortOrder: 5, isVisible: true },
   ];
