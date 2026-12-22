@@ -1,5 +1,15 @@
 import { prisma, isDatabaseConfigured } from "@/lib/prisma";
 import { safeJsonParse } from "@/lib/utils";
+import {
+  buildDefaultBundle,
+  DEFAULT_CATEGORIES,
+  DEFAULT_EDUCATIONS,
+  DEFAULT_EXPERIENCES,
+  DEFAULT_PROJECTS,
+  DEFAULT_SERVICES,
+  DEFAULT_SKILL_CATEGORIES,
+  DEFAULT_SOCIAL_LINKS,
+} from "@/lib/default-portfolio-data";
 
 export interface ProfileDTO {
   id: string;
@@ -316,18 +326,7 @@ export const DEFAULT_SETTINGS: SiteSettingsDTO = {
 
 export async function getPortfolioData(): Promise<PortfolioDataBundle> {
   if (!isDatabaseConfigured()) {
-    return {
-      profile: DEFAULT_PROFILE,
-      settings: DEFAULT_SETTINGS,
-      categories: [],
-      projects: [],
-      skillCategories: [],
-      experiences: [],
-      educations: [],
-      certificates: [],
-      services: [],
-      socialLinks: withGitHubFallback(DEFAULT_PROFILE, []),
-    };
+    return buildDefaultBundle(DEFAULT_PROFILE, DEFAULT_SETTINGS);
   }
 
   try {
@@ -390,61 +389,81 @@ export async function getPortfolioData(): Promise<PortfolioDataBundle> {
         }
       : DEFAULT_SETTINGS;
 
-    const projects: ProjectDTO[] = projectRows.map((p) => ({
-      ...p,
-      status: p.status as ProjectDTO["status"],
-      featuresEn: safeJsonParse<string[]>(p.featuresEn, []),
-      featuresId: safeJsonParse<string[]>(p.featuresId, []),
-      techStack: safeJsonParse<string[]>(p.techStack, []),
-    }));
+    const isUnseeded = categories.length === 0 && projectRows.length === 0 && skillCategoryRows.length === 0;
 
-    const experiences: ExperienceDTO[] = experienceRows.map((e) => ({
-      ...e,
-      type: e.type as ExperienceDTO["type"],
-      responsibilitiesEn: safeJsonParse<string[]>(e.responsibilitiesEn, []),
-      responsibilitiesId: safeJsonParse<string[]>(e.responsibilitiesId, []),
-      techStack: safeJsonParse<string[]>(e.techStack, []),
-    }));
+    const projects: ProjectDTO[] = isUnseeded
+      ? DEFAULT_PROJECTS
+      : projectRows.map((p) => ({
+          ...p,
+          status: p.status as ProjectDTO["status"],
+          featuresEn: safeJsonParse<string[]>(p.featuresEn, []),
+          featuresId: safeJsonParse<string[]>(p.featuresId, []),
+          techStack: safeJsonParse<string[]>(p.techStack, []),
+        }));
 
-    const educations: EducationDTO[] = educationRows.map((edu) => ({
-      ...edu,
-      highlightsEn: safeJsonParse<string[]>(edu.highlightsEn, []),
-      highlightsId: safeJsonParse<string[]>(edu.highlightsId, []),
-    }));
+    const experiences: ExperienceDTO[] =
+      isUnseeded && experienceRows.length === 0
+        ? DEFAULT_EXPERIENCES
+        : experienceRows.map((e) => ({
+            ...e,
+            type: e.type as ExperienceDTO["type"],
+            responsibilitiesEn: safeJsonParse<string[]>(e.responsibilitiesEn, []),
+            responsibilitiesId: safeJsonParse<string[]>(e.responsibilitiesId, []),
+            techStack: safeJsonParse<string[]>(e.techStack, []),
+          }));
 
-    const services: ServiceDTO[] = serviceRows.map((s) => ({
-      ...s,
-      deliverablesEn: safeJsonParse<string[]>(s.deliverablesEn, []),
-      deliverablesId: safeJsonParse<string[]>(s.deliverablesId, []),
-    }));
+    const educations: EducationDTO[] =
+      isUnseeded && educationRows.length === 0
+        ? DEFAULT_EDUCATIONS
+        : educationRows.map((edu) => ({
+            ...edu,
+            highlightsEn: safeJsonParse<string[]>(edu.highlightsEn, []),
+            highlightsId: safeJsonParse<string[]>(edu.highlightsId, []),
+          }));
+
+    const services: ServiceDTO[] =
+      isUnseeded && serviceRows.length === 0
+        ? DEFAULT_SERVICES
+        : serviceRows.map((s) => ({
+            ...s,
+            deliverablesEn: safeJsonParse<string[]>(s.deliverablesEn, []),
+            deliverablesId: safeJsonParse<string[]>(s.deliverablesId, []),
+          }));
 
     return {
       profile,
       settings,
-      categories,
+      categories: isUnseeded ? DEFAULT_CATEGORIES : categories,
       projects,
-      skillCategories: skillCategoryRows,
+      skillCategories: isUnseeded ? DEFAULT_SKILL_CATEGORIES : skillCategoryRows,
       experiences,
       educations,
       certificates: certificateRows,
       services,
-      socialLinks: withGitHubFallback(profile, socialLinks),
+      socialLinks: withGitHubFallback(profile, isUnseeded && socialLinks.length === 0 ? DEFAULT_SOCIAL_LINKS : socialLinks),
     };
   } catch (err) {
     console.warn("Database fallback used in getPortfolioData:", err);
-    return {
-      profile: DEFAULT_PROFILE,
-      settings: DEFAULT_SETTINGS,
-      categories: [],
-      projects: [],
-      skillCategories: [],
-      experiences: [],
-      educations: [],
-      certificates: [],
-      services: [],
-      socialLinks: withGitHubFallback(DEFAULT_PROFILE, []),
-    };
+    return buildDefaultBundle(DEFAULT_PROFILE, DEFAULT_SETTINGS);
   }
+}
+
+function getDefaultProjectBySlug(slug: string): {
+  project: ProjectDTO | null;
+  prevProject: { slug: string; title: string } | null;
+  nextProject: { slug: string; title: string } | null;
+} {
+  const index = DEFAULT_PROJECTS.findIndex((p) => p.slug === slug);
+  if (index === -1) {
+    return { project: null, prevProject: null, nextProject: null };
+  }
+  const prev = index > 0 ? DEFAULT_PROJECTS[index - 1] : DEFAULT_PROJECTS[DEFAULT_PROJECTS.length - 1];
+  const next = index < DEFAULT_PROJECTS.length - 1 ? DEFAULT_PROJECTS[index + 1] : DEFAULT_PROJECTS[0];
+  return {
+    project: DEFAULT_PROJECTS[index],
+    prevProject: DEFAULT_PROJECTS.length > 1 && prev ? { slug: prev.slug, title: prev.title } : null,
+    nextProject: DEFAULT_PROJECTS.length > 1 && next ? { slug: next.slug, title: next.title } : null,
+  };
 }
 
 export async function getProjectBySlug(slug: string): Promise<{
@@ -453,7 +472,7 @@ export async function getProjectBySlug(slug: string): Promise<{
   nextProject: { slug: string; title: string } | null;
 }> {
   if (!isDatabaseConfigured()) {
-    return { project: null, prevProject: null, nextProject: null };
+    return getDefaultProjectBySlug(slug);
   }
   try {
     const allProjects = await prisma.project.findMany({
@@ -464,6 +483,13 @@ export async function getProjectBySlug(slug: string): Promise<{
       },
       orderBy: [{ featured: "desc" }, { sortOrder: "asc" }],
     });
+
+    if (allProjects.length === 0) {
+      const catCount = await prisma.projectCategory.count();
+      if (catCount === 0) {
+        return getDefaultProjectBySlug(slug);
+      }
+    }
 
     const index = allProjects.findIndex((p) => p.slug === slug);
     if (index === -1) {
@@ -486,6 +512,6 @@ export async function getProjectBySlug(slug: string): Promise<{
       nextProject: allProjects.length > 1 && next ? { slug: next.slug, title: next.title } : null,
     };
   } catch {
-    return { project: null, prevProject: null, nextProject: null };
+    return getDefaultProjectBySlug(slug);
   }
 }
